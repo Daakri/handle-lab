@@ -25,8 +25,6 @@ Twitch and GitHub are supported for now. More platforms are planned.
 
 ## Features
 
-<img src="docs/mobile.png" width="180" align="right" alt="handle.lab on a phone">
-
 - **Names you can say out loud**, built from syllables with no AI involved
 - **3 to 6 letters**, with an optional first letter
 - **5 vibes**: Mix, Soft, Punchy, Mystic and Playful
@@ -35,8 +33,6 @@ Twitch and GitHub are supported for now. More platforms are planned.
 - **Similar names** generated from any suggestion
 - **History and favorites** saved in your browser, with no account
 - **English and French**, on desktop and mobile
-
-<br clear="right">
 
 ## Run locally
 
@@ -60,10 +56,6 @@ The site works without any key. Adding free ones makes the checks more reliable:
 
 > [!NOTE]
 > Availability is an indication, not a guarantee. A banned or deleted Twitch account may appear available.
-
-## Deploy
-
-Import the repository in [Vercel](https://vercel.com/new). The adapter is already configured, and API keys go in the project's environment variables.
 
 ## Project structure
 
