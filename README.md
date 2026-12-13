@@ -6,6 +6,8 @@
 
 Free, non-profit username generator that finds short, pronounceable handles<br>and checks whether they are still available.
 
+**[Try it online](https://handle-lab.vercel.app)**
+
 ![Astro](https://img.shields.io/badge/Astro-7-F4BC16?style=flat-square&labelColor=14171C)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-F4BC16?style=flat-square&labelColor=14171C)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-F4BC16?style=flat-square&labelColor=14171C)
