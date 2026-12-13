@@ -1,32 +1,77 @@
+<div align="center">
+
+<img src="public/brand/icon-192.png" width="88" alt="handle.lab logo">
+
 # handle.lab
 
-Free, non-profit username generator. It builds short, pronounceable handles and only shows those that still look available.
-Twitch and GitHub are supported for now. The interface is available in English and French.
+Free, non-profit username generator that finds short, pronounceable handles<br>and checks whether they are still available.
+
+![Astro](https://img.shields.io/badge/Astro-7-F4BC16?style=flat-square&labelColor=14171C)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-F4BC16?style=flat-square&labelColor=14171C)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-F4BC16?style=flat-square&labelColor=14171C)
+
+<img src="docs/screenshot.png" alt="handle.lab on desktop: settings on the left, available usernames in the middle, history and favorites on the right">
+
+</div>
+
+## How it works
+
+1. **Choose the settings.** Length, first letter, vibe and platforms.
+2. **Generate.** Each search looks for 24 usernames and shows them as they are found.
+3. **Read the cards.** A yellow dot means the name looks available on that platform. A crossed-out platform means it is taken or not allowed there.
+4. **Keep the good ones.** Star a name to save it, copy it, or ask for similar ones.
+
+Twitch and GitHub are supported for now. More platforms are planned.
+
+## Features
+
+<img src="docs/mobile.png" width="180" align="right" alt="handle.lab on a phone">
+
+- **Names you can say out loud**, built from syllables with no AI involved
+- **3 to 6 letters**, with an optional first letter
+- **5 vibes**: Mix, Soft, Punchy, Mystic and Playful
+- **Twist option** for double letters and rarer ones such as q, z or y
+- **Available on one platform or both**, depending on what you need
+- **Similar names** generated from any suggestion
+- **History and favorites** saved in your browser, with no account
+- **English and French**, on desktop and mobile
+
+<br clear="right">
 
 ## Run locally
 
-```
+```bash
+git clone https://github.com/Daakri/handle-lab.git
+cd handle-lab
 npm install
 npm run dev
 ```
 
-## API keys (optional, free)
+Then open http://localhost:4321.
 
-Copy `.env.example` to `.env` and fill in:
+## API keys
 
-- `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`: create an app on https://dev.twitch.tv/console/apps.
-  Without them, Twitch is checked through its public pages, where a banned or deleted account may appear available.
-- `GITHUB_TOKEN`: a personal token with no permissions, from https://github.com/settings/tokens.
+The site works without any key. Adding free ones makes the checks more reliable: copy `.env.example` to `.env` and fill in what you have.
+
+| Variable | Purpose | Where to get it |
+| --- | --- | --- |
+| `TWITCH_CLIENT_ID`<br>`TWITCH_CLIENT_SECRET` | Checks Twitch through its official API | [Twitch developer console](https://dev.twitch.tv/console/apps) |
+| `GITHUB_TOKEN` | Checks GitHub through its official API | [GitHub tokens](https://github.com/settings/tokens), no permission needed |
+
+> [!NOTE]
+> Availability is an indication, not a guarantee. A banned or deleted Twitch account may appear available.
 
 ## Deploy
 
-Import the repository in Vercel: the adapter is already configured. The page is static, only `/api/check` runs on the server.
-Add the same variables in Settings > Environment Variables if you use API keys.
+Import the repository in [Vercel](https://vercel.com/new). The adapter is already configured, and API keys go in the project's environment variables.
 
-## Structure
+## Project structure
 
-- `src/lib/generator.ts`: name generation.
-- `src/lib/check/`: Twitch and GitHub checks.
-- `src/pages/api/check.ts`: server route, up to 25 names per call.
-- `src/scripts/pseudos.ts`: search, history and favorites.
-- `src/scripts/i18n.ts`: English translations.
+| Path | Role |
+| --- | --- |
+| `src/lib/generator.ts` | Builds the names |
+| `src/lib/check/` | Checks Twitch and GitHub |
+| `src/pages/api/check.ts` | Server route used by the search |
+| `src/pages/index.astro` | The page |
+| `src/scripts/pseudos.ts` | Search, history and favorites |
+| `src/scripts/i18n.ts` | English translations |
