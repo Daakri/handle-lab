@@ -1,0 +1,172 @@
+/* Tokens et styles de la page : seule source de couleurs, rayons et ombres. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: dark;
+  --background: oklch(0.175 0.012 260);
+  --foreground: oklch(0.95 0.005 260);
+  --card: oklch(0.205 0.012 260);
+  --card-foreground: oklch(0.95 0.005 260);
+  --popover: oklch(0.205 0.012 260);
+  --popover-foreground: oklch(0.95 0.005 260);
+  --primary: oklch(0.8223 0.1648 86.7192);
+  --primary-foreground: oklch(0.175 0.012 260);
+  --primary-ink: var(--primary);
+  --secondary: oklch(0.25 0.012 260);
+  --secondary-foreground: oklch(0.95 0.005 260);
+  --muted: oklch(0.25 0.012 260);
+  --muted-foreground: oklch(0.72 0.012 260);
+  --accent: oklch(0.25 0.012 260);
+  --accent-foreground: oklch(0.95 0.005 260);
+  --destructive: oklch(0.6453 0.2404 27.3106);
+  --border: oklch(0.9 0.02 260 / 0.09);
+  --input: oklch(0.9 0.02 260 / 0.15);
+  --ring: oklch(0.8223 0.1648 86.7192);
+  --chart-3: oklch(0.6693 0.1427 250.8035);
+  --font-sans: Changa, ui-sans-serif, sans-serif, system-ui;
+  --font-serif: "Inter Variable", Inter, ui-sans-serif, sans-serif, system-ui;
+  --font-mono: "Inter Variable", Inter, ui-sans-serif, sans-serif, system-ui;
+  --radius: 0.625rem;
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.01), 0 1px 2px -1px hsl(0 0% 0% / 0.01);
+  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.01), 0 4px 6px -1px hsl(0 0% 0% / 0.01);
+  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.03);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-3: var(--chart-3);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  [hidden] { display: none !important; }
+}
+
+/* Deux langues dans la page (composant T.astro) : seule celle de <html lang> est visible. */
+html[lang="en"] [data-l="fr"], html[lang="fr"] [data-l="en"] { display: none; }
+html[lang="en"] .hl-lang[data-lang="en"], html[lang="fr"] .hl-lang[data-lang="fr"] { background: var(--primary); color: var(--primary-foreground); }
+
+/* Éléments créés par src/scripts/pseudos.ts : leurs classes sont fixées par le script,
+   on les habille ici avec les mêmes utilitaires que le reste de la page. */
+@layer components {
+  /* carte de résultat */
+  .hl-cards .card { @apply relative flex flex-col gap-4 rounded-xl border bg-card p-5 text-card-foreground transition-colors duration-150 ease-out hover:bg-muted/50; animation: hl-in .3s ease-out both; }
+  .hl-cards .name { @apply m-0 font-sans text-3xl leading-none font-medium tracking-tight whitespace-nowrap; }
+  .hl-cards .twist { @apply absolute top-3 right-3 inline-flex h-5 items-center rounded-md bg-secondary px-2 text-xs font-medium text-secondary-foreground; }
+  .hl-cards .pills { @apply flex flex-wrap gap-x-4 gap-y-1 text-sm; }
+  .hl-cards .pill { @apply inline-flex items-center gap-2 font-medium text-muted-foreground underline-offset-4 hover:underline; }
+  .hl-cards .pill::before { content: ""; @apply size-1.5 rounded-full bg-muted-foreground/40; }
+  .hl-cards .pill.free { @apply text-foreground; }
+  .hl-cards .pill.free::before { @apply bg-primary; }
+  .hl-cards .pill.taken { @apply line-through decoration-muted-foreground/60; }
+  .hl-cards .card-actions { @apply -mx-1 -mb-1 flex items-center border-t pt-3; }
+  .hl-cards .similar { @apply ml-auto gap-1; }
+
+  /* bouton icône (cartes, favoris) : variante « ghost » du bouton */
+  .icon-btn { @apply relative inline-flex size-9 shrink-0 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted-foreground transition-[color,background-color,scale] duration-150 ease-out outline-none select-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] dark:hover:bg-muted/50 motion-reduce:active:scale-100; }
+  .icon-btn::after { content: ""; @apply absolute -inset-1; }
+  .icon-btn svg { @apply size-4 fill-none stroke-current; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn.similar { @apply w-auto px-1.5; }
+  .icon-btn.fav[aria-pressed="true"] { @apply text-primary-ink; }
+  .icon-btn.fav[aria-pressed="true"] svg { @apply fill-current; }
+
+  /* favoris et historique dans les panneaux */
+  .fav { @apply flex items-center gap-1 rounded-lg py-1 pr-1 pl-3 hover:bg-muted/50; }
+  .fav-name { @apply min-w-0 flex-1 truncate font-sans text-lg font-medium; }
+  .dots { @apply mr-1 flex gap-2 font-mono text-xs; }
+  .dot { @apply text-muted-foreground line-through; }
+  .dot.free { @apply text-primary-ink no-underline; }
+  .dot.unknown, .dot.invalid { @apply no-underline; }
+  .hist { @apply grid w-full grid-cols-[1fr_auto] items-center gap-x-3 rounded-lg px-3 py-2 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-muted/50; }
+  .hist[aria-current="true"] { @apply bg-muted; }
+  .hist b { @apply truncate text-sm font-medium; }
+  .hist span { @apply col-start-1 truncate text-xs text-muted-foreground; }
+  .hist i { @apply col-start-2 row-span-2 row-start-1 font-mono text-sm text-muted-foreground not-italic tabular-nums; }
+
+}
+
+@keyframes hl-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .hl-cards .card { animation: none; } }
+
+/* message bref : hors des couches pour passer devant les utilitaires posés sur l'élément */
+.hl-toast.show { --tw-translate-y: 0; opacity: 1; }
+
+/* État vide : la potion jaune */
+.hl-res:has(#grid .card) .hl-empty, .hl-res:has(#status:not([hidden])) .hl-empty { display: none; }
+.hl-ghosts { mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 25%, black 75%); }
+.pt-glass { fill: var(--color-card); stroke: var(--color-foreground); stroke-opacity: .22; stroke-width: 2; }
+.pt-back { fill: var(--color-primary); opacity: .45; }
+.pt-liquid { fill: var(--color-primary); }
+.pt-shine { fill: none; stroke: white; stroke-opacity: .55; stroke-width: 5; stroke-linecap: round; }
+.pt-cork { fill: var(--color-muted-foreground); opacity: .55; }
+.pt-rim { fill: var(--color-card); stroke: var(--color-foreground); stroke-opacity: .22; stroke-width: 2; }
+.pt-bub { fill: white; fill-opacity: .85; animation: pt-rise 5.5s ease-in infinite; opacity: 0; }
+.pt-bub.b2 { animation-delay: -1.4s; } .pt-bub.b3 { animation-delay: -2.8s; animation-duration: 4.4s; } .pt-bub.b4 { animation-delay: -4s; }
+.pt-wave { animation: pt-wave 8s linear infinite; }
+.pt-wave.back { animation-duration: 11s; animation-direction: reverse; }
+.pt-star { fill: var(--color-primary); transform-box: fill-box; transform-origin: center; animation: pt-twinkle 3.2s ease-in-out infinite; }
+.pt-star.s2 { animation-delay: -1.3s; }
+.pt-g0 { stop-color: var(--color-primary); stop-opacity: .2; }
+.pt-g1 { stop-color: var(--color-primary); stop-opacity: 0; }
+@keyframes pt-wave { from { transform: translateX(0); } to { transform: translateX(80px); } }
+@keyframes pt-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: .8; } 100% { transform: translateY(-60px); opacity: 0; } }
+@keyframes pt-twinkle { 0%, 100% { transform: scale(.6); opacity: .4; } 50% { transform: scale(1.1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pt-wave, .pt-bub, .pt-star { animation: none; } .pt-bub { opacity: .6; } }
+
+/* Barres de défilement fines, aux couleurs du thème */
+* { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
+
+/* Petits écrans : réglages repliés tant que le résumé n'est pas déplié */
+@media (width < 64rem) {
+  .hl-set:not(.is-open) :is(.hl-sum-body, .hl-sum-foot) { display: none; }
+  .hl-set:not(.is-open) #controls { gap: 0; }
+  .hl-set:not(.is-open) #form-note { margin-top: .75rem; }
+  .hl-set.is-open #controls { margin-top: 1.25rem; }
+}
+
+/* Le bloc Historique s'arrête aux 5 dernières recherches ; la grande fenêtre les montre toutes */
+#hist-list > li:nth-child(n + 6) { display: none; }
+
+/* Fond du générateur : papier millimétré, une grille fine qui s'efface vers le bas. */
+.hl-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
+}
+.hl-grid-bg::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent 30%, var(--background) 95%); }

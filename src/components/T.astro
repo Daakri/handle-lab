@@ -1,0 +1,8 @@
+---
+// Texte dans les deux langues : le CSS n'affiche que celle de <html lang>, sans clignotement au chargement.
+// Un texte identique dans les deux langues (absent du dictionnaire) est rendu tel quel.
+import { EN } from '../scripts/i18n';
+const { k } = Astro.props as { k: string };
+const en = EN[k];
+---
+{en ? <Fragment><span data-l="fr">{k}</span><span data-l="en">{en}</span></Fragment> : k}

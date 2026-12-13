@@ -1,0 +1,543 @@
+---
+// Générateur de pseudos : réglages à gauche, propositions au centre avec le grand bouton, historique et favoris à droite.
+// Les ids et noms de champs sont ceux qu'attend src/scripts/pseudos.ts.
+// Textes en français et en anglais : composant T et dictionnaire src/scripts/i18n.ts.
+import { cva } from 'class-variance-authority';
+import { SlidersHorizontal, History, Star, ArrowRight, X, RefreshCw, Copy, ChevronDown, Info } from 'lucide-react';
+import T from '../components/T.astro';
+import '../styles/global.css';
+
+type Option = { value: string; label: string; checked?: boolean };
+type Group = { legend: string; name: string; type: 'checkbox' | 'radio'; options: Option[]; id?: string };
+
+const lengths: Group = {
+  legend: 'Longueur', name: 'len', type: 'checkbox',
+  options: [3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n), checked: n >= 4 })),
+};
+const groups: Group[] = [
+  {
+    legend: 'Ambiance', name: 'vibe', type: 'radio',
+    options: [
+      { value: 'mix', label: 'Mix', checked: true },
+      { value: 'doux', label: 'Doux' },
+      { value: 'percutant', label: 'Percutant' },
+      { value: 'mystique', label: 'Mystique' },
+      { value: 'ludique', label: 'Ludique' },
+    ],
+  },
+  {
+    legend: 'Plateformes', name: 'platform', type: 'checkbox',
+    options: [
+      { value: 'twitch', label: 'Twitch', checked: true },
+      { value: 'github', label: 'GitHub', checked: true },
+    ],
+  },
+  {
+    legend: 'Libre sur', name: 'require', type: 'radio', id: 'require-field',
+    options: [
+      { value: 'any', label: 'Au moins une', checked: true },
+      { value: 'all', label: 'Les deux' },
+    ],
+  },
+];
+
+// Bouton : variantes et tailles.
+const button = cva(
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border text-base font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  {
+    variants: {
+      variant: {
+        default: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
+        outline: 'border-border bg-background hover:bg-muted aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+        ghost: 'border-transparent hover:bg-muted aria-expanded:bg-muted dark:hover:bg-muted/50',
+      },
+      size: {
+        default: 'h-11 px-4',
+        lg: 'h-12 px-5 text-lg',
+        icon: 'size-11',
+      },
+    },
+    defaultVariants: { variant: 'default', size: 'default' },
+  },
+);
+
+// Pastille de réglage : la case cochée prend l'accent, comme la puce de l'Eyebrow.
+const chip =
+  'relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 has-checked:border-primary has-checked:bg-primary/10 has-checked:text-foreground dark:has-checked:border-primary dark:has-checked:bg-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring/50';
+const legend = 'mb-2 p-0 text-sm font-medium text-foreground';
+const panel = 'rounded-xl border bg-card/80 text-card-foreground shadow-sm backdrop-blur-sm';
+const head = 'flex items-center gap-2 font-sans text-lg font-medium';
+---
+<!doctype html>
+<html lang="fr" class="dark h-full antialiased">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Générateur de pseudos · handle.lab</title>
+  <meta name="description" content="Des pseudos courts et prononçables, vérifiés sur Twitch et GitHub." />
+  <link rel="icon" href="/brand/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+  <link rel="manifest" href="/brand/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@400..700&display=swap" />
+  <!-- Langue choisie, sinon celle du navigateur : posée avant l'affichage pour éviter un changement visible. -->
+  <script is:inline>(function(){var l;try{l=localStorage.getItem("handle-lab:lang");}catch(e){}if(l!=="fr"&&l!=="en")l=/^fr/i.test(navigator.language)?"fr":"en";document.documentElement.lang=l;})();</script>
+</head>
+<body class="hl-grid-bg relative isolate flex min-h-full flex-col font-serif lg:h-dvh">
+  <!-- La barre flotte dans un cadre arrondi, de la même largeur que les blocs en dessous. -->
+  <header class="relative z-50 mx-auto w-full max-w-[100rem] px-3 pt-3 max-lg:sticky max-lg:top-0 sm:px-4 md:px-6">
+    <div class="flex h-15 items-center justify-between gap-1 rounded-2xl border bg-card/92 pr-0.5 pl-1.5 shadow-[0_4px_16px_oklch(0_0_0/0.06)] backdrop-blur-md sm:gap-4 sm:pr-2 sm:pl-3">
+      <a href="/" data-t aria-label="handle.lab, retour à l'accueil" class="-m-1 flex min-h-11 items-center gap-2 rounded-md p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <svg aria-hidden="true" viewBox="0 0 256 256" class="size-8 shrink-0 sm:size-9"><path fill="#f3bc16" d="M60 0H196A60 60 0 0 1 256 60V196A60 60 0 0 1 196 256H60A60 60 0 0 1 0 196V60A60 60 0 0 1 60 0Z"/><path fill="#1a1c22" fill-rule="evenodd" d="M106 62H150V94.00A64 64 0 1 1 106 94.00ZM74.04 156.10q8.99 7 17.99 0t17.99 0q8.99 7 17.99 0t17.99 0q8.99 7 17.99 0t17.99 0A54 54 0 0 1 74.04 156.10ZM107 34H149a7 7 0 0 1 7 7V47a7 7 0 0 1 -7 7H107a7 7 0 0 1 -7 -7V41a7 7 0 0 1 7 -7ZM198 62Q200.88 75.12 214 78Q200.88 80.88 198 94Q195.12 80.88 182 78Q195.12 75.12 198 62Z"/></svg>
+        <span class="grid leading-none">
+          <span class="font-sans text-xl font-medium">handle.lab</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-0.5 sm:gap-1 md:gap-2">
+        <span id="top-count" class="mr-2 hidden font-mono text-xs text-muted-foreground tabular-nums xl:inline"></span>
+        <button type="button" data-lib="hist" aria-haspopup="dialog" class={button({ variant: 'ghost', class: 'max-lg:w-11 max-lg:px-0' })} data-t aria-label="Historique">
+          <History aria-hidden="true" /><span class="hidden lg:inline"><T k="Historique" /></span>
+        </button>
+        <button type="button" data-lib="favs" aria-haspopup="dialog" class={button({ variant: 'ghost', class: 'max-lg:px-2.5' })} data-t aria-label="Favoris">
+          <Star aria-hidden="true" /><span class="hidden lg:inline"><T k="Favoris" /></span>
+          <span id="fav-count-top" class="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-secondary px-1.5 font-mono text-xs text-secondary-foreground tabular-nums">0</span>
+        </button>
+        <button type="button" data-intro-open aria-haspopup="dialog" class={button({ variant: 'ghost', size: 'icon', class: 'text-muted-foreground hover:text-foreground max-sm:hidden' })} data-t aria-label="À propos de handle.lab" title="À propos de handle.lab"><Info aria-hidden="true" /></button>
+        <button type="button" id="lang" aria-label="Switch to English" class="group inline-flex h-11 shrink-0 items-center rounded-lg px-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <span aria-hidden="true" class="inline-flex rounded-lg border p-0.5 font-mono text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+            {['en', 'fr'].map((l) => <span data-lang={l} class="hl-lang inline-flex size-6 items-center justify-center rounded-md transition-colors sm:w-8">{l.toUpperCase()}</span>)}
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto grid w-full max-w-[100rem] flex-1 gap-4 p-4 md:gap-5 md:p-6 lg:min-h-0 lg:grid-cols-[20rem_minmax(0,1fr)_18rem] xl:grid-cols-[21rem_minmax(0,1fr)_20rem]">
+    <h1 class="sr-only"><T k="Générateur de pseudos" /></h1>
+
+    <!-- Réglages -->
+    <section id="set-panel" class={`${panel} hl-set flex min-h-0 flex-col p-5 lg:overflow-auto`} aria-labelledby="set-title">
+      <h2 id="set-title" class={`${head} mb-5 max-lg:sr-only`}><SlidersHorizontal aria-hidden="true" className="size-4 text-muted-foreground" /><T k="Réglages" /></h2>
+      <!-- Petits écrans : les réglages se replient en une ligne qui les résume. -->
+      <button type="button" id="sum" aria-expanded="false" aria-controls="sum-body" class="-m-2 flex min-h-11 items-center justify-between gap-3 rounded-lg p-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden">
+        <span class="grid min-w-0 gap-1">
+          <span class={head}><SlidersHorizontal aria-hidden="true" className="size-4 text-muted-foreground" /><T k="Réglages" /></span>
+          <span id="sum-text" class="truncate text-sm text-muted-foreground"></span>
+        </span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out in-[.is-open]:rotate-180" />
+      </button>
+      <form id="controls" autocomplete="off" class="flex flex-1 flex-col gap-6">
+        <div id="sum-body" class="hl-sum-body flex flex-col gap-6">
+        <div class="flex items-start gap-4">
+                <fieldset class="min-w-0 flex-1">
+                  <legend class={legend}><T k={lengths.legend} /></legend>
+                  <div class="flex gap-2">
+                    {lengths.options.map((o) => (
+                      <label class={chip}><input class="sr-only" type="checkbox" name="len" value={o.value} checked={o.checked} /><T k={o.label} /></label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div class="flex flex-col">
+                  <label for="start" class={legend}><T k="1re lettre" /></label>
+                  <input id="start" name="start" maxlength="1" placeholder="—" class="h-11 w-16 rounded-lg border border-input bg-background text-center text-base lowercase outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" />
+                </div>
+              </div>
+
+              <fieldset>
+                <legend class={legend}><T k={groups[0].legend} /></legend>
+                <div class="flex flex-wrap gap-2">
+                  {groups[0].options.map((o) => (
+                    <label class={chip}><input class="sr-only" type="radio" name="vibe" value={o.value} checked={o.checked} /><T k={o.label} /></label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend class={legend}>Twist</legend>
+                <label class="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                  <input type="checkbox" name="twist" checked role="switch" class="peer sr-only" />
+                  <span aria-hidden="true" class="relative inline-flex h-[18.4px] w-8 shrink-0 items-center rounded-full bg-input transition-colors duration-200 ease-out peer-checked:bg-primary peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 dark:bg-input/80 dark:peer-checked:bg-primary after:absolute after:left-px after:size-4 after:rounded-full after:bg-background after:transition-[translate] after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:after:translate-x-[calc(100%-2px)] dark:after:bg-foreground dark:peer-checked:after:bg-primary-foreground"></span>
+                  <span><T k="Lettre doublée, q, z, y…" /></span>
+                </label>
+              </fieldset>
+
+              {groups.slice(1).map((g) => (
+                <fieldset id={g.id}>
+                  <legend class={legend}><T k={g.legend} /></legend>
+                  <div class="flex flex-wrap gap-2">
+                    {g.options.map((o) => (
+                      <label class={chip}><input class="sr-only" type={g.type} name={g.name} value={o.value} checked={o.checked} /><T k={o.label} /></label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+
+
+        </div>
+        <div id="lock" class="flex items-center gap-2 max-lg:mt-4" hidden>
+              <span class="inline-flex h-7 items-center rounded-md border border-primary/30 bg-primary/10 px-2 text-sm"><T k="Variantes de" />&nbsp;<strong id="lock-name" class="font-medium"></strong></span>
+              <button type="button" id="lock-clear" class={button({ variant: 'ghost', size: 'icon' })} data-t aria-label="Retirer le filtre de variantes"><X aria-hidden="true" /></button>
+            </div>
+            <p id="form-note" role="status" class="-mt-2 text-sm text-muted-foreground empty:hidden"></p>
+      <div class="hl-sum-foot mt-auto flex items-center justify-between border-t pt-4 text-sm text-muted-foreground">
+          <span><T k="Réglages enregistrés" /></span>
+          <button type="button" id="reset-settings" class={button({ variant: 'ghost', class: 'h-9 px-3 text-sm' })}><RefreshCw aria-hidden="true" /><T k="Réinitialiser" /></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Propositions et grand bouton -->
+    <div class="flex min-h-0 flex-col gap-4 md:gap-5">
+      <section class={`${panel} hl-res relative flex min-h-[28rem] flex-1 flex-col overflow-hidden p-5`} aria-labelledby="res-title">
+        <div class="mb-4 flex items-center gap-3">
+          <h2 id="res-title" class={head}><T k="Propositions" /></h2>
+          <span id="res-count" class="ml-auto font-mono text-xs text-muted-foreground tabular-nums"></span>
+        </div>
+        <div id="status" class="mb-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2" hidden>
+          <div class="h-1.5 min-w-40 flex-1 overflow-hidden rounded-full bg-muted"><span id="bar-fill" class="block h-full w-0 rounded-full bg-primary transition-[width] duration-300 ease-out"></span></div>
+          <p id="status-text" aria-live="polite" class="font-mono text-sm whitespace-nowrap text-muted-foreground tabular-nums"></p>
+          <button type="button" id="stop" class={button({ variant: 'outline', class: 'h-9 px-3 text-sm' })}>Stop</button>
+        </div>
+        <p id="mode-note" class="mb-4 max-w-2xl text-sm text-muted-foreground [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-4" hidden></p>
+
+        <!-- État vide : neuf emplacements en filigrane, la potion jaune au centre -->
+        <div class="hl-empty relative flex flex-1 flex-col items-center justify-center text-center">
+          <div class="hl-ghosts pointer-events-none absolute inset-0 grid grid-cols-2 gap-3 md:grid-cols-3" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => <div class={`rounded-xl border border-dashed bg-muted/20 ${i >= 6 ? 'max-md:hidden' : ''}`}></div>)}
+          </div>
+          <div class="relative flex flex-col items-center gap-5">
+            <svg class="relative w-36 md:w-40" viewBox="0 0 160 200" aria-hidden="true">
+                    <defs><clipPath id="pt-body"><circle cx="80" cy="132" r="49" /></clipPath><radialGradient id="pt-halo"><stop offset="0" class="pt-g0" /><stop offset="1" class="pt-g1" /></radialGradient></defs>
+                    <ellipse class="pt-glow" cx="80" cy="136" rx="78" ry="64" fill="url(#pt-halo)" />
+                    <path class="pt-glass" d="M66 44 V88 A52 52 0 1 0 94 88 V44 Z" />
+                    <g clip-path="url(#pt-body)">
+                      <path class="pt-wave back pt-back" d="M-80 120 q20 -7 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V200 H-80 Z" />
+                      <path class="pt-wave pt-liquid" d="M-80 124 q20 8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V200 H-80 Z" />
+                      <circle class="pt-bub" cx="66" cy="165" r="4" />
+                      <circle class="pt-bub b2" cx="92" cy="170" r="3" />
+                      <circle class="pt-bub b3" cx="80" cy="160" r="2.2" />
+                      <circle class="pt-bub b4" cx="104" cy="156" r="2.8" />
+                    </g>
+                    <path class="pt-shine" d="M44 124 A38 38 0 0 1 62 96" />
+                    <rect class="pt-rim" x="60" y="36" width="40" height="11" rx="5.5" />
+                    <rect class="pt-cork" x="66" y="16" width="28" height="22" rx="6" />
+                    <path class="pt-star" d="M128 56 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z" />
+                    <path class="pt-star s2" d="M30 74 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" />
+                  </svg>
+            <div class="flex flex-col gap-2">
+              <p class="font-sans text-2xl font-medium tracking-tight md:text-3xl"><T k="Quelque chose mijote" /></p>
+              <p class="mx-auto max-w-sm text-sm text-pretty text-muted-foreground md:text-base"><T k="Définissez vos critères et lancez une recherche." /></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="-mr-2 min-h-0 overflow-auto pr-2 empty:hidden lg:flex-1 has-[#grid:empty]:hidden">
+          <div id="grid" class="hl-cards grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))]" aria-live="polite"></div>
+          <p id="empty" class="text-sm text-muted-foreground" hidden><T k="Aucun pseudo libre." /></p>
+          <div id="more" class="mt-6 flex justify-center" hidden>
+            <button type="button" id="more-btn" class={button({ variant: 'outline' })}><T k="Encore des idées" /></button>
+          </div>
+        </div>
+      </section>
+      <div class="max-md:sticky max-md:bottom-4 max-md:z-30">
+        <button type="submit" form="controls" id="go" class={button({ size: 'lg', class: 'h-14 w-full rounded-xl text-lg shadow-lg' })}>
+          <span><T k="Lancer" /></span><ArrowRight aria-hidden="true" /><kbd class="ml-2 hidden h-6 items-center rounded-md border border-primary-foreground/20 px-1.5 font-mono text-xs font-normal md:inline-flex"><T k="Entrée" /></kbd>
+        </button>
+      </div>
+    </div>
+
+    <!-- Historique et favoris -->
+    <div class="flex min-h-0 flex-col gap-4 md:gap-5 max-lg:md:grid max-lg:md:grid-cols-2">
+      <section class={`${panel} flex min-h-56 flex-col p-5 lg:min-h-0 lg:flex-[1.3]`} aria-labelledby="hist-title">
+        <h2 id="hist-title" class={`${head} mb-3`}><History aria-hidden="true" className="size-4 text-muted-foreground" /><T k="Historique" /></h2>
+        <ul id="hist-list" class="-mx-2 flex flex-col gap-1 empty:hidden lg:min-h-0 lg:overflow-auto"></ul>
+        <button type="button" id="hist-all" data-lib="hist" aria-haspopup="dialog" class={button({ variant: 'ghost', class: 'mt-auto h-9 w-full justify-center text-sm text-muted-foreground' })} hidden><T k="Tout voir" /></button>
+        <p id="hist-empty" class="m-auto max-w-56 py-6 text-center text-sm text-pretty text-muted-foreground"><T k="Vos dernières recherches s’afficheront ici." /></p>
+      </section>
+      <section class={`${panel} flex min-h-56 flex-col p-5 lg:min-h-0 lg:flex-1`} aria-labelledby="favs-title">
+        <div class="mb-3 flex items-center gap-1">
+          <h2 id="favs-title" class={`${head} flex-1`}><Star aria-hidden="true" className="size-4 text-muted-foreground" /><T k="Favoris" />
+            <span id="fav-count" class="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-secondary px-1.5 font-mono text-xs text-secondary-foreground tabular-nums">0</span>
+          </h2>
+          <button type="button" class={button({ variant: 'ghost', size: 'icon', class: 'size-9' })} id="fav-recheck" data-t title="Revérifier les favoris" aria-label="Revérifier les favoris"><RefreshCw aria-hidden="true" /></button>
+          <button type="button" class={button({ variant: 'ghost', size: 'icon', class: 'size-9' })} id="fav-copy" data-t title="Copier la liste" aria-label="Copier la liste"><Copy aria-hidden="true" /></button>
+        </div>
+        <ul id="fav-list" class="-mx-2 flex flex-col gap-1 empty:hidden lg:min-h-0 lg:overflow-auto"></ul>
+        <p id="favs-empty" class="m-auto max-w-56 py-6 text-center text-sm text-pretty text-muted-foreground"><T k="Touchez l’étoile d’un pseudo pour le garder ici." /></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Sur téléphone, la barre n'a pas la place pour l'icône « i » : le rappel du projet passe en bas de page. -->
+  <div class="flex justify-center px-4 pb-4 sm:hidden">
+    <button type="button" data-intro-open aria-haspopup="dialog" class={button({ variant: 'ghost', class: 'text-sm text-muted-foreground' })}><Info aria-hidden="true" /><T k="À propos de handle.lab" /></button>
+  </div>
+
+
+  <!-- Vue complète, ouverte par les boutons de la barre : chaque recherche avec ses pseudos, et les favoris en détail.
+       Les blocs de droite restent l'accès rapide. -->
+  <dialog id="lib" aria-labelledby="lib-title" class="m-auto h-[min(46rem,calc(100dvh-4rem))] w-[min(60rem,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-2xl border bg-popover p-0 text-popover-foreground shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm open:flex max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:rounded-none">
+    <div class="flex items-center gap-1 border-b px-3 py-3 sm:gap-3 sm:px-5">
+      <h2 id="lib-title" class="sr-only"><T k="Historique et favoris" /></h2>
+      <div role="tablist" data-t aria-label="Historique et favoris" class="flex gap-1">
+        <button type="button" role="tab" id="lib-tab-hist" aria-controls="lib-hist" aria-selected="true" class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-muted aria-selected:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:px-2.5 max-sm:[&>svg]:hidden"><History aria-hidden="true" className="size-4" /><T k="Historique" /></button>
+        <button type="button" role="tab" id="lib-tab-favs" aria-controls="lib-favs" aria-selected="false" class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-muted aria-selected:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:px-2.5 max-sm:[&>svg]:hidden"><Star aria-hidden="true" className="size-4" /><T k="Favoris" /> <span id="lib-fav-n" class="font-mono text-xs tabular-nums"></span></button>
+      </div>
+      <div class="flex-1"></div>
+      <div id="lib-favs-actions" class="flex items-center gap-1" hidden>
+        <button type="button" class={button({ variant: 'ghost', class: 'h-9 px-3 text-sm' })} data-proxy="fav-recheck"><RefreshCw aria-hidden="true" /><span class="max-sm:hidden"><T k="Revérifier" /></span></button>
+        <button type="button" class={button({ variant: 'ghost', class: 'h-9 px-3 text-sm' })} data-proxy="fav-copy"><Copy aria-hidden="true" /><span class="max-sm:hidden"><T k="Copier la liste" /></span></button>
+      </div>
+      <button type="button" id="lib-close" class={button({ variant: 'ghost', size: 'icon', class: 'size-9' })} data-t aria-label="Fermer"><X aria-hidden="true" /></button>
+    </div>
+    <div class="min-h-0 flex-1 overflow-auto p-5 outline-none" tabindex="-1" autofocus>
+      <div id="lib-hist" role="tabpanel" aria-labelledby="lib-tab-hist" class="flex flex-col gap-4"></div>
+      <div id="lib-favs" role="tabpanel" aria-labelledby="lib-tab-favs" class="flex flex-col gap-2" hidden></div>
+    </div>
+  </dialog>
+
+  <!-- Présentation du projet, ouverte seule à la première visite (voir INTRO_KEY dans le script) puis par l'icône « i ». -->
+  <dialog id="intro" aria-labelledby="intro-title" aria-describedby="intro-text" class="m-auto w-[min(28rem,calc(100vw-2rem))] max-w-none overflow-auto rounded-2xl border bg-popover p-0 text-popover-foreground shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-200 motion-reduce:open:animate-none">
+    <div class="relative p-6 sm:p-8">
+      <img src="/brand/favicon.svg" alt="" width="48" height="48" class="size-12" />
+      <h2 id="intro-title" class="mt-6 font-sans text-2xl font-medium text-balance"><T k="Un générateur de pseudos gratuit" /></h2>
+      <div id="intro-text" class="mt-3 grid gap-3 text-base text-pretty text-muted-foreground">
+        <p><T k="handle.lab est un projet à but non lucratif qui aide à trouver une identité virtuelle encore disponible sur les principales plateformes." /></p>
+        <p><T k="Pour le moment, seuls Twitch et GitHub sont proposés. D’autres plateformes arriveront bientôt." /></p>
+      </div>
+      <button type="button" data-intro-close autofocus class={button({ class: 'mt-6 w-full' })}><T k="Trouver un pseudo" /></button>
+      <button type="button" data-intro-close class={button({ variant: 'ghost', size: 'icon', class: 'absolute top-3 right-3' })} data-t aria-label="Fermer"><X aria-hidden="true" /></button>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite" class="hl-toast pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded-lg border bg-popover px-4 py-3 text-sm font-medium text-popover-foreground opacity-0 shadow-lg transition-[opacity,translate] duration-200 ease-out"></div>
+
+  <script>
+    import '../scripts/pseudos';
+    import { LANG_KEY, lang, shortDate, t } from '../scripts/i18n';
+
+    const root = document.documentElement;
+    const form = document.getElementById('controls') as HTMLFormElement;
+    const grid = document.getElementById('grid')!;
+
+    // Langue : les textes fixes sont déjà dans la page (composant T), on traduit ici le titre et les
+    // attributs marqués data-t ; pseudos.ts redessine ce qu'il a écrit.
+    const langBtn = document.getElementById('lang')!;
+    const description = document.querySelector<HTMLMetaElement>('meta[name=description]')!;
+    const sources = { title: document.title, description: description.content };
+    const labelled = [...document.querySelectorAll('[data-t]')].flatMap((el) =>
+      ['aria-label', 'title'].filter((a) => el.hasAttribute(a)).map((a) => ({ el, a, fr: el.getAttribute(a)! })));
+    const translatePage = () => {
+      document.title = t(sources.title);
+      description.content = t(sources.description);
+      labelled.forEach(({ el, a, fr }) => el.setAttribute(a, t(fr)));
+      langBtn.setAttribute('aria-label', lang() === 'fr' ? 'Switch to English' : 'Passer en français');
+    };
+    translatePage();
+    langBtn.addEventListener('click', () => {
+      root.lang = lang() === 'fr' ? 'en' : 'fr';
+      try { localStorage.setItem(LANG_KEY, root.lang); } catch {}
+      translatePage();
+      document.dispatchEvent(new CustomEvent('handle-lab:lang'));
+    });
+
+    // Présentation du projet : affichée à la première visite, puis rouverte à la demande (boutons data-intro-open).
+    const INTRO_KEY = 'handle-lab:intro:v1';
+    const intro = document.getElementById('intro') as HTMLDialogElement;
+    intro.addEventListener('close', () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch {} });
+    intro.addEventListener('click', (e) => { if (e.target === intro) intro.close(); });
+    intro.querySelectorAll('[data-intro-close]').forEach((b) => b.addEventListener('click', () => intro.close()));
+    document.querySelectorAll('[data-intro-open]').forEach((b) => b.addEventListener('click', () => intro.showModal()));
+    let introSeen = false;
+    try { introSeen = localStorage.getItem(INTRO_KEY) !== null; } catch {}
+    if (!introSeen) intro.showModal();
+
+    // Entrée ou Espace lancent la recherche quand aucun champ n'a le focus.
+    document.addEventListener('keydown', (e) => {
+      if (intro.open) return;
+      if ((e.key === 'Enter' || e.code === 'Space') && !(e.target as HTMLElement).closest('input, button, a, textarea')) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    // Réinitialiser : réglages par défaut, enregistrés aussitôt par pseudos.ts.
+    document.getElementById('reset-settings')!.addEventListener('click', () => {
+      form.reset();
+      form.dispatchEvent(new Event('change'));
+    });
+
+    // Petits écrans : résumé des réglages, déplié au toucher.
+    const setPanel = document.getElementById('set-panel')!;
+    const sumBtn = document.getElementById('sum')!;
+    const sumText = document.getElementById('sum-text')!;
+    const VIBES: Record<string, string> = { mix: 'Mix', doux: 'Doux', percutant: 'Percutant', mystique: 'Mystique', ludique: 'Ludique' };
+    const summarize = () => {
+      const fd = new FormData(form);
+      const ls = fd.getAll('len').map(Number).sort((a, b) => a - b);
+      const range = ls.length > 1 && ls.every((n, i) => i === 0 || n === ls[i - 1] + 1);
+      const len = ls.length ? t('{l} lettres', { l: range ? `${ls[0]}–${ls[ls.length - 1]}` : ls.join(', ') }) : '';
+      const pf = fd.getAll('platform').map((p) => (p === 'twitch' ? 'Twitch' : 'GitHub')).join(' + ');
+      const start = String(fd.get('start') || '');
+      sumText.textContent = [len, t(VIBES[String(fd.get('vibe'))]), start && t('lettre {l}', { l: start.toUpperCase() }), pf].filter(Boolean).join(' · ');
+    };
+    summarize();
+    form.addEventListener('change', summarize);
+    form.addEventListener('input', summarize);
+    document.addEventListener('handle-lab:series-shown', summarize);
+    document.addEventListener('handle-lab:lang', summarize);
+    sumBtn.addEventListener('click', () => sumBtn.setAttribute('aria-expanded', String(setPanel.classList.toggle('is-open'))));
+
+    // Le bloc Historique montre les 5 dernières recherches ; « Tout voir » ouvre la grande fenêtre.
+    const histList = document.getElementById('hist-list')!;
+    const histAll = document.getElementById('hist-all')!;
+    const syncHistAll = () => {
+      const n = histList.children.length;
+      histAll.hidden = n <= 5;
+      histAll.textContent = t('Tout voir ({n})', { n });
+    };
+    new MutationObserver(syncHistAll).observe(histList, { childList: true });
+    syncHistAll();
+
+    // Nombre de favoris, recopié sur le bouton de la barre.
+    const favCount = document.getElementById('fav-count')!;
+    const favCountTop = document.getElementById('fav-count-top')!;
+    const syncFavs = () => (favCountTop.textContent = favCount.textContent);
+    new MutationObserver(syncFavs).observe(favCount, { childList: true, characterData: true, subtree: true });
+    syncFavs();
+
+    // Grande fenêtre : on lit les données enregistrées par pseudos.ts et on délègue les actions
+    // (réafficher, retirer, revérifier, copier la liste) aux boutons des blocs, pour rester synchronisé.
+    type St = Partial<Record<'twitch' | 'github', string>>;
+    type Item = { c: { login: string; display: string; twist?: string }; st: St };
+    type Series = { id: number; at: number; seed?: string; settings: { lengths: number[]; vibe: string; platforms: string[]; start: string }; items: Item[] };
+    type Fav = { login: string; display: string; twist?: string; status: St; savedAt: number };
+    const read = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(`handle-lab:${k}`) || '') ?? d; } catch { return d; } };
+    const lib = document.getElementById('lib') as HTMLDialogElement;
+    const libHist = document.getElementById('lib-hist')!;
+    const libFavs = document.getElementById('lib-favs')!;
+    const NAMES: Record<string, string> = { twitch: 'Twitch', github: 'GitHub' };
+    const URLS: Record<string, string> = { twitch: 'https://www.twitch.tv/', github: 'https://github.com/' };
+    const h = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const ago = (time: number) => {
+      const m = Math.round((Date.now() - time) / 60000);
+      if (m < 1) return t("à l'instant");
+      if (m < 60) return t('il y a {n} min', { n: m });
+      if (m < 1440) return t('il y a {n} h', { n: Math.round(m / 60) });
+      return shortDate(time);
+    };
+    const lenLabel = (ls: number[]) => {
+      const l = [...ls].sort((a, b) => a - b);
+      const range = l.length > 1 && l.every((n, i) => i === 0 || n === l[i - 1] + 1);
+      return t('{l} lettres', { l: range ? `${l[0]}–${l[l.length - 1]}` : l.join(', ') });
+    };
+    const ghost = 'inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
+    const copyText = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => toastMsg(label), () => toastMsg(t('Copie impossible dans ce navigateur')));
+    const toastMsg = (m: string) => {
+      const box = document.getElementById('toast')!;
+      box.textContent = m; box.classList.add('show');
+      setTimeout(() => box.classList.remove('show'), 1800);
+    };
+    const statusLink = (p: string, s: string | undefined, login: string) => {
+      const a = h('a', `inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline ${s === 'free' ? 'text-foreground' : 'text-muted-foreground'} ${s === 'taken' ? 'line-through' : ''}`) as HTMLAnchorElement;
+      a.href = URLS[p] + login; a.target = '_blank'; a.rel = 'noopener';
+      a.append(h('span', `size-1.5 rounded-full ${s === 'free' ? 'bg-primary' : 'bg-muted-foreground/40'}`), NAMES[p]);
+      a.title = t('{p} : {s}', { p: NAMES[p], s: t(s === 'free' ? 'libre' : s === 'taken' ? 'pris' : 'non vérifié') });
+      return a;
+    };
+    const empty = (text: string) => h('p', 'm-auto max-w-sm py-16 text-center text-sm text-pretty text-muted-foreground', text);
+
+    const renderLibHist = () => {
+      const series = read<Series[]>('history:v1', []);
+      if (!series.length) return libHist.replaceChildren(empty(t('Vos dernières recherches s’afficheront ici, avec tous leurs pseudos.')));
+      libHist.replaceChildren(...series.map((sr, i) => {
+        const card = h('article', 'flex flex-col gap-4 rounded-xl border bg-card p-4');
+        const top = h('div', 'flex flex-wrap items-center gap-x-3 gap-y-1');
+        const title = h('h3', 'font-sans text-lg font-medium', sr.seed ? t('Variantes de {name}', { name: sr.seed }) : `${lenLabel(sr.settings.lengths)} · ${t(VIBES[sr.settings.vibe])}`);
+        const meta = h('span', 'text-sm text-muted-foreground', [sr.settings.platforms.map((p) => NAMES[p]).join(' + '), sr.settings.start ? t('lettre {l}', { l: sr.settings.start.toUpperCase() }) : '', ago(sr.at), t('{n} libres', { n: sr.items.length })].filter(Boolean).join(' · '));
+        const acts = h('div', 'ml-auto flex gap-1');
+        const show = h('button', ghost, t('Réafficher')) as HTMLButtonElement;
+        show.type = 'button';
+        show.onclick = () => { lib.close(); document.querySelectorAll<HTMLButtonElement>('#hist-list .hist')[i]?.click(); };
+        const cp = h('button', ghost, t('Copier les noms')) as HTMLButtonElement;
+        cp.type = 'button';
+        cp.onclick = () => copyText(sr.items.map((it) => it.c.display).join('\n'), t('Noms copiés'));
+        acts.append(cp, show);
+        top.append(title, meta, acts);
+        const names = h('ul', 'flex flex-wrap gap-2');
+        sr.items.forEach((it) => {
+          const li = h('li');
+          const b = h('button', 'inline-flex h-9 items-center gap-2 rounded-lg border bg-background px-3 font-sans text-base font-medium transition-colors hover:bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30') as HTMLButtonElement;
+          b.type = 'button';
+          b.title = t('Copier {name}', { name: it.c.display });
+          const free = Object.values(it.st).filter((v) => v === 'free').length;
+          b.append(h('span', `size-1.5 rounded-full ${free > 1 ? 'bg-primary' : 'bg-primary/50'}`), it.c.display);
+          b.onclick = () => copyText(it.c.display, t('{name} copié', { name: it.c.display }));
+          li.append(b);
+          names.append(li);
+        });
+        card.append(top, names);
+        return card;
+      }));
+    };
+
+    const renderLibFavs = () => {
+      const favs = read<Fav[]>('favs:v1', []);
+      document.getElementById('lib-fav-n')!.textContent = favs.length ? String(favs.length) : '';
+      if (!favs.length) return libFavs.replaceChildren(empty(t('Touchez l’étoile d’un pseudo pour le garder ici. Vous retrouverez ses statuts Twitch et GitHub et la date d’ajout.')));
+      libFavs.replaceChildren(...favs.map((f) => {
+        const row = h('div', 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3 sm:grid-cols-[minmax(8rem,1fr)_auto_auto_auto]');
+        const name = h('div', 'min-w-0');
+        name.append(h('p', 'truncate font-sans text-2xl font-medium leading-tight', f.display), h('p', 'text-xs text-muted-foreground', t('Ajouté {when}', { when: ago(f.savedAt) })));
+        const st = h('div', 'flex gap-4 max-sm:col-span-2 max-sm:row-start-2');
+        (['twitch', 'github'] as const).forEach((p) => st.append(statusLink(p, f.status[p], f.login)));
+        const cp = h('button', ghost) as HTMLButtonElement;
+        cp.type = 'button'; cp.textContent = t('Copier');
+        cp.onclick = () => copyText(f.display, t('{name} copié', { name: f.display }));
+        const rm = h('button', ghost) as HTMLButtonElement;
+        rm.type = 'button'; rm.textContent = t('Retirer');
+        rm.onclick = () => [...document.querySelectorAll<HTMLButtonElement>('#fav-list button')].find((b) => b.getAttribute('aria-label') === t('Retirer {name} des favoris', { name: f.display }))?.click();
+        const acts = h('div', 'flex gap-1 max-sm:row-start-1 max-sm:col-start-2');
+        acts.append(cp, rm);
+        row.append(name, st, acts);
+        return row;
+      }));
+    };
+
+    const tabs = { hist: document.getElementById('lib-tab-hist')!, favs: document.getElementById('lib-tab-favs')! };
+    const setTab = (k: 'hist' | 'favs') => {
+      tabs.hist.setAttribute('aria-selected', String(k === 'hist'));
+      tabs.favs.setAttribute('aria-selected', String(k === 'favs'));
+      libHist.hidden = k !== 'hist';
+      libFavs.hidden = k !== 'favs';
+      document.getElementById('lib-favs-actions')!.hidden = k !== 'favs';
+    };
+    tabs.hist.addEventListener('click', () => setTab('hist'));
+    tabs.favs.addEventListener('click', () => setTab('favs'));
+    document.querySelectorAll<HTMLButtonElement>('[data-lib]').forEach((b) => b.addEventListener('click', () => {
+      renderLibHist();
+      renderLibFavs();
+      setTab(b.dataset.lib as 'hist' | 'favs');
+      lib.showModal();
+    }));
+    document.getElementById('lib-close')!.addEventListener('click', () => lib.close());
+    lib.addEventListener('click', (e) => { if (e.target === lib) lib.close(); });
+    document.querySelectorAll<HTMLButtonElement>('[data-proxy]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.proxy!)!.click()));
+    // Les listes des blocs changent (favori retiré, revérifié, nouvelle recherche) : la fenêtre suit.
+    const relib = () => { if (lib.open) { renderLibHist(); renderLibFavs(); } };
+    new MutationObserver(relib).observe(document.getElementById('fav-list')!, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(relib).observe(document.getElementById('hist-list')!, { childList: true });
+
+    // Nombre de pseudos affichés.
+    const count = () => {
+      const n = grid.querySelectorAll('.card').length;
+      document.getElementById('res-count')!.textContent = n ? t(n > 1 ? '{n} libres' : '{n} libre', { n }) : '';
+      document.getElementById('top-count')!.textContent = n ? t(n > 1 ? '{n} pseudos libres' : '{n} pseudo libre', { n }) : '';
+    };
+    new MutationObserver(count).observe(grid, { childList: true });
+    count();
+  </script>
+</body>
+</html>
