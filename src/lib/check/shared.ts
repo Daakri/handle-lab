@@ -1,4 +1,5 @@
-export type Platform = 'twitch' | 'github';
+import type { Platform } from '../platforms';
+
 /** free = no public profile found; invalid = the platform can't accept this name. */
 export type Status = 'free' | 'taken' | 'invalid' | 'unknown';
 export type Mode = 'api' | 'page';

@@ -6,7 +6,7 @@ export const LANG_KEY = 'handle-lab:lang';
 export const EN: Record<string, string> = {
   // Page
   'Générateur de pseudos · handle.lab': 'Username generator · handle.lab',
-  'Des pseudos courts et prononçables, vérifiés sur Twitch et GitHub.': 'Short, pronounceable usernames, checked on Twitch and GitHub.',
+  'Des pseudos courts et prononçables, vérifiés sur Twitch, GitHub et X.': 'Short, pronounceable usernames, checked on Twitch, GitHub and X.',
   'Générateur de pseudos': 'Username generator',
   "handle.lab, retour à l'accueil": 'handle.lab, back to home',
   'À propos de handle.lab': 'About handle.lab',
@@ -28,7 +28,7 @@ export const EN: Record<string, string> = {
   Plateformes: 'Platforms',
   'Libre sur': 'Available on',
   'Au moins une': 'At least one',
-  'Les deux': 'Both',
+  Toutes: 'All',
   'Variantes de': 'Variants of',
   'Retirer le filtre de variantes': 'Remove the variants filter',
   'Réglages enregistrés': 'Settings saved',
@@ -55,17 +55,21 @@ export const EN: Record<string, string> = {
   // Messages
   'Choisis au moins une longueur.': 'Choose at least one length.',
   'Choisis au moins une plateforme.': 'Choose at least one platform.',
-  'Twitch exige au moins 4 caractères : ajoute une longueur de 4 ou plus.': 'Twitch requires at least 4 characters: add a length of 4 or more.',
-  'À 3 lettres, seul GitHub est possible : Twitch exige 4 caractères.': 'With 3 letters, only GitHub is possible: Twitch requires 4 characters.',
-  'Twitch est vérifié via la page publique : un compte banni ou supprimé peut apparaître libre.':
-    'Twitch is checked through its public page: a banned or deleted account may appear available.',
+  '{p} exige au moins {n} caractères.': '{p} requires at least {n} characters.',
+  'Sur {p}, un compte banni ou un nom réservé peut apparaître libre.': 'On {p}, a banned account or a reserved name may appear available.',
+  'Twitch et X': 'Twitch and X',
+  '{p} ne répond pas pour le moment : ses résultats ne sont pas vérifiés.': '{p} is not responding right now: its results are not verified.',
   "Plus beaucoup d'idées avec ces réglages. Élargis la longueur ou change de lettre.":
     'Running out of ideas with these settings. Allow more lengths or change the letter.',
   'La vérification ne répond pas. Réessaie dans un instant.': 'The check is not responding. Try again in a moment.',
-  'Les pseudos libres se font rares avec ces réglages. Essaie 5 ou 6 lettres, ou active le twist.':
-    'Available usernames are rare with these settings. Try 5 or 6 letters, or turn on the twist.',
-  'Aucun pseudo libre trouvé : à cette longueur presque tout est pris. Essaie 5 ou 6 lettres, ou active le twist.':
-    'No username available: almost everything is taken at this length. Try 5 or 6 letters, or turn on the twist.',
+  'Les pseudos libres se font rares avec ces réglages.': 'Available usernames are rare with these settings.',
+  'Presque tout est pris à cette longueur : la liste est complétée avec des lettres doublées, donc un caractère de plus.':
+    'Almost everything is taken at this length: the list is completed with doubled letters, so one more character.',
+  'Aucun pseudo libre trouvé avec ces réglages.': 'No available username found with these settings.',
+  'Ajoute la longueur 6 pour en avoir davantage.': 'Add the 6-letter length to get more.',
+  'Active le twist pour en avoir davantage.': 'Turn on the twist to get more.',
+  'Choisis « Au moins une » pour en avoir davantage.': 'Choose “At least one” to get more.',
+  'Change de lettre ou d’ambiance pour en avoir davantage.': 'Change the letter or the vibe to get more.',
   'Recherche arrêtée.': 'Search stopped.',
 
   // Cards and favorites
@@ -99,8 +103,8 @@ export const EN: Record<string, string> = {
   Retirer: 'Remove',
   'Ajouté {when}': 'Added {when}',
   'Touchez l’étoile d’un pseudo pour le garder ici.': 'Tap the star on a username to keep it here.',
-  'Touchez l’étoile d’un pseudo pour le garder ici. Vous retrouverez ses statuts Twitch et GitHub et la date d’ajout.':
-    'Tap the star on a username to keep it here, with its Twitch and GitHub status and the date you added it.',
+  'Touchez l’étoile d’un pseudo pour le garder ici. Vous retrouverez son statut sur chaque plateforme et la date d’ajout.':
+    'Tap the star on a username to keep it here, with its status on each platform and the date you added it.',
 
   // History
   'Tout voir': 'See all',
@@ -119,8 +123,8 @@ export const EN: Record<string, string> = {
   'Un générateur de pseudos gratuit': 'A free username generator',
   'handle.lab est un projet à but non lucratif qui aide à trouver une identité virtuelle encore disponible sur les principales plateformes.':
     'handle.lab is a non-profit project that helps you find an online identity still available on the main platforms.',
-  'Pour le moment, seuls Twitch et GitHub sont proposés. D’autres plateformes arriveront bientôt.':
-    'For now, only Twitch and GitHub are supported. More platforms are coming soon.',
+  'Pour le moment, Twitch, GitHub et X sont proposés. D’autres plateformes arriveront bientôt.':
+    'Twitch, GitHub and X are supported for now. More platforms are coming soon.',
   'Trouver un pseudo': 'Find a username',
 };
 

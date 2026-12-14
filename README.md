@@ -20,18 +20,18 @@ Free, non-profit username generator that finds short, pronounceable handles<br>a
 
 1. **Choose the settings.** Length, first letter, vibe and platforms.
 2. **Generate.** Each search looks for 24 usernames and shows them as they are found.
-3. **Read the cards.** A yellow dot means the name looks available on that platform. A crossed-out platform means it is taken or not allowed there.
+3. **Read the cards.** A yellow dot means the name looks available on that platform. A crossed-out platform means it is taken.
 4. **Keep the good ones.** Star a name to save it, copy it, or ask for similar ones.
 
-Twitch and GitHub are supported for now. More platforms are planned.
+Twitch, GitHub and X are supported for now. More platforms are planned.
 
 ## Features
 
 - **Names you can say out loud**, built from syllables with no AI involved
-- **3 to 6 letters**, with an optional first letter
+- **3 to 6 letters**, with an optional first letter. Twitch needs at least 4 letters and X at least 5
 - **5 vibes**: Mix, Soft, Punchy, Mystic and Playful
 - **Twist option** for double letters and rarer ones such as q, z or y
-- **Available on one platform or both**, depending on what you need
+- **Available on one platform or all of them**, depending on what you need
 - **Similar names** generated from any suggestion
 - **History and favorites** saved in your browser, with no account
 - **English and French**, on desktop and mobile
@@ -57,14 +57,15 @@ The site works without any key. Adding free ones makes the checks more reliable:
 | `GITHUB_TOKEN` | Checks GitHub through its official API | [GitHub tokens](https://github.com/settings/tokens), no permission needed |
 
 > [!NOTE]
-> Availability is an indication, not a guarantee. A banned or deleted Twitch account may appear available.
+> Availability is an indication, not a guarantee. A banned account or a reserved name may appear available on Twitch or X.
 
 ## Project structure
 
 | Path | Role |
 | --- | --- |
 | `src/lib/generator.ts` | Builds the names |
-| `src/lib/check/` | Checks Twitch and GitHub |
+| `src/lib/check/` | One file per platform |
+| `src/lib/platforms.ts` | List of supported platforms |
 | `src/pages/api/check.ts` | Server route used by the search |
 | `src/pages/index.astro` | The page |
 | `src/scripts/pseudos.ts` | Search, history and favorites |

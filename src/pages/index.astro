@@ -6,6 +6,7 @@ import { cva } from 'class-variance-authority';
 import { SlidersHorizontal, History, Star, ArrowRight, X, RefreshCw, Copy, ChevronDown, Info } from 'lucide-react';
 import T from '../components/T.astro';
 import { EN } from '../scripts/i18n';
+import { PLATFORM, PLATFORMS, minLength } from '../lib/platforms';
 import '../styles/global.css';
 
 type Option = { value: string; label: string; checked?: boolean };
@@ -29,15 +30,14 @@ const groups: Group[] = [
   {
     legend: 'Plateformes', name: 'platform', type: 'checkbox',
     options: [
-      { value: 'twitch', label: 'Twitch', checked: true },
-      { value: 'github', label: 'GitHub', checked: true },
+      ...PLATFORMS.map((p) => ({ value: p, label: PLATFORM[p].label, checked: true })),
     ],
   },
   {
     legend: 'Libre sur', name: 'require', type: 'radio', id: 'require-field',
     options: [
       { value: 'any', label: 'Au moins une', checked: true },
-      { value: 'all', label: 'Les deux' },
+      { value: 'all', label: 'Toutes' },
     ],
   },
 ];
@@ -64,14 +64,14 @@ const button = cva(
 
 // Pastille de réglage : la case cochée prend l'accent, comme la puce de l'Eyebrow.
 const chip =
-  'relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 has-checked:border-primary has-checked:bg-primary/10 has-checked:text-foreground dark:has-checked:border-primary dark:has-checked:bg-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring/50';
+  'relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 has-checked:border-primary has-checked:bg-primary/10 has-checked:text-foreground dark:has-checked:border-primary dark:has-checked:bg-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:border-input has-disabled:bg-transparent has-disabled:text-muted-foreground has-disabled:opacity-40 dark:has-disabled:border-input dark:has-disabled:bg-transparent';
 const legend = 'mb-2 p-0 text-sm font-medium text-foreground';
 const panel = 'rounded-xl border bg-card/80 text-card-foreground shadow-sm backdrop-blur-sm';
 const head = 'flex items-center gap-2 font-sans text-lg font-medium';
 
 // La page est servie en anglais (aperçus de liens, moteurs de recherche), puis passe en français si besoin.
 const TITLE = 'Générateur de pseudos · handle.lab';
-const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch et GitHub.';
+const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch, GitHub et X.';
 ---
 <!doctype html>
 <html lang="en" class="dark h-full antialiased">
@@ -140,7 +140,7 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
                   <legend class={legend}><T k={lengths.legend} /></legend>
                   <div class="flex gap-2">
                     {lengths.options.map((o) => (
-                      <label class={chip}><input class="sr-only" type="checkbox" name="len" value={o.value} checked={o.checked} /><T k={o.label} /></label>
+                      <label class={chip}><input class="sr-only" type="checkbox" name="len" value={o.value} checked={o.checked} disabled={Number(o.value) < minLength(PLATFORMS)} /><T k={o.label} /></label>
                     ))}
                   </div>
                 </fieldset>
@@ -310,7 +310,7 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
       <h2 id="intro-title" class="mt-6 font-sans text-2xl font-medium text-balance"><T k="Un générateur de pseudos gratuit" /></h2>
       <div id="intro-text" class="mt-3 grid gap-3 text-base text-pretty text-muted-foreground">
         <p><T k="handle.lab est un projet à but non lucratif qui aide à trouver une identité virtuelle encore disponible sur les principales plateformes." /></p>
-        <p><T k="Pour le moment, seuls Twitch et GitHub sont proposés. D’autres plateformes arriveront bientôt." /></p>
+        <p><T k="Pour le moment, Twitch, GitHub et X sont proposés. D’autres plateformes arriveront bientôt." /></p>
       </div>
       <button type="button" data-intro-close autofocus class={button({ class: 'mt-6 w-full' })}><T k="Trouver un pseudo" /></button>
       <button type="button" data-intro-close class={button({ variant: 'ghost', size: 'icon', class: 'absolute top-3 right-3' })} data-t aria-label="Fermer"><X aria-hidden="true" /></button>
@@ -322,6 +322,7 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
   <script>
     import '../scripts/pseudos';
     import { LANG_KEY, lang, shortDate, t } from '../scripts/i18n';
+    import { PLATFORM, PLATFORMS, type Platform } from '../lib/platforms';
 
     const root = document.documentElement;
     const form = document.getElementById('controls') as HTMLFormElement;
@@ -333,7 +334,7 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
     const description = document.querySelector<HTMLMetaElement>('meta[name=description]')!;
     const sources = {
       title: 'Générateur de pseudos · handle.lab',
-      description: 'Des pseudos courts et prononçables, vérifiés sur Twitch et GitHub.',
+      description: 'Des pseudos courts et prononçables, vérifiés sur Twitch, GitHub et X.',
     };
     const labelled = [...document.querySelectorAll('[data-t]')].flatMap((el) =>
       ['aria-label', 'title'].filter((a) => el.hasAttribute(a)).map((a) => ({ el, a, fr: el.getAttribute(a)! })));
@@ -387,7 +388,7 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
       const ls = fd.getAll('len').map(Number).sort((a, b) => a - b);
       const range = ls.length > 1 && ls.every((n, i) => i === 0 || n === ls[i - 1] + 1);
       const len = ls.length ? t('{l} lettres', { l: range ? `${ls[0]}–${ls[ls.length - 1]}` : ls.join(', ') }) : '';
-      const pf = fd.getAll('platform').map((p) => (p === 'twitch' ? 'Twitch' : 'GitHub')).join(' + ');
+      const pf = (fd.getAll('platform') as Platform[]).map((p) => PLATFORM[p].label).join(' + ');
       const start = String(fd.get('start') || '');
       sumText.textContent = [len, t(VIBES[String(fd.get('vibe'))]), start && t('lettre {l}', { l: start.toUpperCase() }), pf].filter(Boolean).join(' · ');
     };
@@ -418,16 +419,14 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
 
     // Grande fenêtre : on lit les données enregistrées par pseudos.ts et on délègue les actions
     // (réafficher, retirer, revérifier, copier la liste) aux boutons des blocs, pour rester synchronisé.
-    type St = Partial<Record<'twitch' | 'github', string>>;
+    type St = Partial<Record<Platform, string>>;
     type Item = { c: { login: string; display: string; twist?: string }; st: St };
-    type Series = { id: number; at: number; seed?: string; settings: { lengths: number[]; vibe: string; platforms: string[]; start: string }; items: Item[] };
+    type Series = { id: number; at: number; seed?: string; settings: { lengths: number[]; vibe: string; platforms: Platform[]; start: string }; items: Item[] };
     type Fav = { login: string; display: string; twist?: string; status: St; savedAt: number };
     const read = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(`handle-lab:${k}`) || '') ?? d; } catch { return d; } };
     const lib = document.getElementById('lib') as HTMLDialogElement;
     const libHist = document.getElementById('lib-hist')!;
     const libFavs = document.getElementById('lib-favs')!;
-    const NAMES: Record<string, string> = { twitch: 'Twitch', github: 'GitHub' };
-    const URLS: Record<string, string> = { twitch: 'https://www.twitch.tv/', github: 'https://github.com/' };
     const h = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
     const ago = (time: number) => {
       const m = Math.round((Date.now() - time) / 60000);
@@ -448,11 +447,12 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
       box.textContent = m; box.classList.add('show');
       setTimeout(() => box.classList.remove('show'), 1800);
     };
-    const statusLink = (p: string, s: string | undefined, login: string) => {
+    const statusLink = (p: Platform, s: string | undefined, login: string) => {
+      const { label, url } = PLATFORM[p];
       const a = h('a', `inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline ${s === 'free' ? 'text-foreground' : 'text-muted-foreground'} ${s === 'taken' ? 'line-through' : ''}`) as HTMLAnchorElement;
-      a.href = URLS[p] + login; a.target = '_blank'; a.rel = 'noopener';
-      a.append(h('span', `size-1.5 rounded-full ${s === 'free' ? 'bg-primary' : 'bg-muted-foreground/40'}`), NAMES[p]);
-      a.title = t('{p} : {s}', { p: NAMES[p], s: t(s === 'free' ? 'libre' : s === 'taken' ? 'pris' : 'non vérifié') });
+      a.href = url(login); a.target = '_blank'; a.rel = 'noopener';
+      a.append(h('span', `size-1.5 rounded-full ${s === 'free' ? 'bg-primary' : 'bg-muted-foreground/40'}`), label);
+      a.title = t('{p} : {s}', { p: label, s: t(s === 'free' ? 'libre' : s === 'taken' ? 'pris' : 'non vérifié') });
       return a;
     };
     const empty = (text: string) => h('p', 'm-auto max-w-sm py-16 text-center text-sm text-pretty text-muted-foreground', text);
@@ -464,7 +464,7 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
         const card = h('article', 'flex flex-col gap-4 rounded-xl border bg-card p-4');
         const top = h('div', 'flex flex-wrap items-center gap-x-3 gap-y-1');
         const title = h('h3', 'font-sans text-lg font-medium', sr.seed ? t('Variantes de {name}', { name: sr.seed }) : `${lenLabel(sr.settings.lengths)} · ${t(VIBES[sr.settings.vibe])}`);
-        const meta = h('span', 'text-sm text-muted-foreground', [sr.settings.platforms.map((p) => NAMES[p]).join(' + '), sr.settings.start ? t('lettre {l}', { l: sr.settings.start.toUpperCase() }) : '', ago(sr.at), t('{n} libres', { n: sr.items.length })].filter(Boolean).join(' · '));
+        const meta = h('span', 'text-sm text-muted-foreground', [sr.settings.platforms.map((p) => PLATFORM[p].label).join(' + '), sr.settings.start ? t('lettre {l}', { l: sr.settings.start.toUpperCase() }) : '', ago(sr.at), t('{n} libres', { n: sr.items.length })].filter(Boolean).join(' · '));
         const acts = h('div', 'ml-auto flex gap-1');
         const show = h('button', ghost, t('Réafficher')) as HTMLButtonElement;
         show.type = 'button';
@@ -494,13 +494,13 @@ const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch 
     const renderLibFavs = () => {
       const favs = read<Fav[]>('favs:v1', []);
       document.getElementById('lib-fav-n')!.textContent = favs.length ? String(favs.length) : '';
-      if (!favs.length) return libFavs.replaceChildren(empty(t('Touchez l’étoile d’un pseudo pour le garder ici. Vous retrouverez ses statuts Twitch et GitHub et la date d’ajout.')));
+      if (!favs.length) return libFavs.replaceChildren(empty(t('Touchez l’étoile d’un pseudo pour le garder ici. Vous retrouverez son statut sur chaque plateforme et la date d’ajout.')));
       libFavs.replaceChildren(...favs.map((f) => {
         const row = h('div', 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3 sm:grid-cols-[minmax(8rem,1fr)_auto_auto_auto]');
         const name = h('div', 'min-w-0');
         name.append(h('p', 'truncate font-sans text-2xl font-medium leading-tight', f.display), h('p', 'text-xs text-muted-foreground', t('Ajouté {when}', { when: ago(f.savedAt) })));
-        const st = h('div', 'flex gap-4 max-sm:col-span-2 max-sm:row-start-2');
-        (['twitch', 'github'] as const).forEach((p) => st.append(statusLink(p, f.status[p], f.login)));
+        const st = h('div', 'flex flex-wrap gap-x-4 gap-y-1 max-sm:col-span-2 max-sm:row-start-2');
+        PLATFORMS.forEach((p) => st.append(statusLink(p, f.status[p], f.login)));
         const cp = h('button', ghost) as HTMLButtonElement;
         cp.type = 'button'; cp.textContent = t('Copier');
         cp.onclick = () => copyText(f.display, t('{name} copié', { name: f.display }));

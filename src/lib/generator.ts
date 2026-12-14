@@ -205,6 +205,28 @@ export class Generator {
     return out;
   }
 
+  /**
+   * Fallback when plain names are nearly all taken: shorter names with one or two doubled letters
+   * (Khivy → Khivyy, Daka → Daacka). `length` is the final length.
+   */
+  doubledBatch(opts: GenOptions, length: number, count: number): Candidate[] {
+    const bases = new Generator(this.rnd);
+    const lengths = [length - 2, length - 1, length - 1].filter((l) => l >= 3);
+    const out: Candidate[] = [];
+    let guard = 0;
+    while (out.length < count && guard++ < count * 20) {
+      const l = lengths[Math.floor(this.rnd() * lengths.length)];
+      const base = bases.batch({ ...opts, lengths: [l], twist: false }, 1)[0];
+      if (!base) continue;
+      let name: string | null = base.login;
+      while (name && name.length < length) name = doubleLetter(name, this.rnd);
+      if (!name || !isClean(name) || !isClean(undouble(name)) || this.seen.has(name)) continue;
+      this.seen.add(name);
+      out.push({ login: name, display: name[0].toUpperCase() + name.slice(1), twist: 'lettre doublée' });
+    }
+    return out;
+  }
+
   private one(opts: GenOptions): Candidate | null {
     const rnd = this.rnd;
     const lengths = opts.lengths.length ? opts.lengths : [4, 5, 6];
@@ -368,6 +390,28 @@ function applyTwist(name: string, maxLen: number, rnd: () => number): { name: st
   const chosen = options[Number(pick(table, rnd))];
   return { name: chosen.r!, label: chosen.t.label };
 }
+
+const DOUBLES: { w: number; from: RegExp; to: string }[] = [
+  { w: 4, from: /^([^aeiouy]+)([aeo])(?=[^aeiouy])/, to: '$1$2$2' }, // Kraaxo
+  { w: 4, from: /([^aeiouy])[iy]$/, to: '$1yy' }, // Khivyy
+  { w: 3, from: /([aeiouy])k(?=[aeiouy]|$)/, to: '$1ck' }, // Vobock
+  { w: 2, from: /([aeiouy])([lnmrtz])(?=[aeiouy])/, to: '$1$2$2' }, // Tiorru
+  { w: 2, from: /([^aeiouy])([ao])$/, to: '$1$2$2' }, // Nysloo
+  { w: 1, from: /([aeiouy])([xz])$/, to: '$1$2$2' }, // Bipyxx
+];
+
+/** Doubles one letter (k becomes ck), always adding exactly one character. */
+function doubleLetter(name: string, rnd: () => number): string | null {
+  const table: Table = {};
+  DOUBLES.forEach((d, i) => {
+    if (d.from.test(name)) table[i] = d.w;
+  });
+  const chosen = pick(table, rnd);
+  return chosen === undefined ? null : name.replace(DOUBLES[Number(chosen)].from, DOUBLES[Number(chosen)].to);
+}
+
+/** Same sounds without the doubled letters, to filter bad words. */
+const undouble = (n: string) => n.replace(/ck/g, 'k').replace(/(.)\1/g, '$1');
 
 /** Variants of an existing name: its twists plus names sharing its opening syllable. */
 export function openingSyllable(login: string): string {
