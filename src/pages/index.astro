@@ -5,6 +5,7 @@
 import { cva } from 'class-variance-authority';
 import { SlidersHorizontal, History, Star, ArrowRight, X, RefreshCw, Copy, ChevronDown, Info } from 'lucide-react';
 import T from '../components/T.astro';
+import { EN } from '../scripts/i18n';
 import '../styles/global.css';
 
 type Option = { value: string; label: string; checked?: boolean };
@@ -67,14 +68,18 @@ const chip =
 const legend = 'mb-2 p-0 text-sm font-medium text-foreground';
 const panel = 'rounded-xl border bg-card/80 text-card-foreground shadow-sm backdrop-blur-sm';
 const head = 'flex items-center gap-2 font-sans text-lg font-medium';
+
+// La page est servie en anglais (aperçus de liens, moteurs de recherche), puis passe en français si besoin.
+const TITLE = 'Générateur de pseudos · handle.lab';
+const DESCRIPTION = 'Des pseudos courts et prononçables, vérifiés sur Twitch et GitHub.';
 ---
 <!doctype html>
-<html lang="fr" class="dark h-full antialiased">
+<html lang="en" class="dark h-full antialiased">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Générateur de pseudos · handle.lab</title>
-  <meta name="description" content="Des pseudos courts et prononçables, vérifiés sur Twitch et GitHub." />
+  <title>{EN[TITLE]}</title>
+  <meta name="description" content={EN[DESCRIPTION]} />
   <link rel="icon" href="/brand/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
@@ -326,7 +331,10 @@ const head = 'flex items-center gap-2 font-sans text-lg font-medium';
     // attributs marqués data-t ; pseudos.ts redessine ce qu'il a écrit.
     const langBtn = document.getElementById('lang')!;
     const description = document.querySelector<HTMLMetaElement>('meta[name=description]')!;
-    const sources = { title: document.title, description: description.content };
+    const sources = {
+      title: 'Générateur de pseudos · handle.lab',
+      description: 'Des pseudos courts et prononçables, vérifiés sur Twitch et GitHub.',
+    };
     const labelled = [...document.querySelectorAll('[data-t]')].flatMap((el) =>
       ['aria-label', 'title'].filter((a) => el.hasAttribute(a)).map((a) => ({ el, a, fr: el.getAttribute(a)! })));
     const translatePage = () => {
