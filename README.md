@@ -39,7 +39,7 @@ Twitch, GitHub and X are supported for now. More platforms are planned.
 ## Run locally
 
 ```bash
-git clone https://github.com/Daakri/handle-lab.git
+git clone https://github.com/Shyofo/handle-lab.git
 cd handle-lab
 npm install
 npm run dev
